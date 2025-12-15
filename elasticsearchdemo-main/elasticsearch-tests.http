@@ -1,0 +1,181 @@
+### 1. CREATE
+# Create some data inside a index (here "hello-elk" is used as index):
+# POST will index a document and create a new id
+POST http://localhost:9200/hello-elk/_doc
+Content-Type: application/json
+
+{
+  "hello":"world",
+  "world":"world"
+}
+
+### 1b. CREATE
+# PUT will index a document and use a defined id (here 1111)
+PUT http://localhost:9200/hello-elk/_doc/1111
+Content-Type: application/json
+
+{
+  "hello":"hello1111",
+  "world":"world1111"
+}
+
+
+### 2a. READ
+# Fetch a document by ID
+GET http://localhost:9200/hello-elk/_doc/1111
+
+
+### 2b. READ
+# Document not found:
+GET http://localhost:9200/hello-elk/_doc/5555
+
+
+### 2c. READ
+# Get multiple documents
+GET http://localhost:9200/hello-elk/_mget
+Content-Type: application/json
+
+{
+  "ids" : ["LSLy3Y8BmrkUGrypVgIZ", "1111"]
+}
+
+
+### 2d. READ
+# Get all documents
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+  "query": {
+    "match_all": {}
+  }
+}
+
+
+### 2e. READ
+# The following line returns only the info about the index
+GET http://localhost:9200/hello-elk/
+
+
+
+### 3. UPDATE
+# Update a document by ID
+PUT http://localhost:9200/hello-elk/_doc/1111
+Content-Type: application/json
+
+{
+  "Hello":"World1111!"
+}
+
+
+### 4. DELETE
+# Delete a document by ID
+DELETE http://localhost:9200/hello-elk/_doc/1111
+
+
+
+### 5a. Searching
+# Find all documents with matching fields:
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+    "query": {
+        "match" : {
+            "hello" : "world"
+        }
+    }
+}
+
+
+### 5b. Searching
+# Find all documents with multiple matching fields, and wildcards:
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+    "query": {
+        "bool" : {
+            "must" : [
+                {
+                    "match_phrase" : {
+                        "hello" : "world"
+                    }
+                },
+                {
+                    "wildcard": {
+                        "world" : "*rld*"
+                    }
+                }
+            ]
+        }
+    }
+}
+
+
+### 5c. Searching
+# Find all documents with not-matching fields:
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+    "query": {
+        "bool" : {
+            "must_not" : [
+                {
+                    "match_phrase" : {
+                        "hello" : "world"
+                    }
+                }
+            ]
+        }
+    }
+}
+
+
+
+### 5d. Searching
+# Put weights (booster) to query parts, highlight fields
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+    "query" : {
+        "bool" : {
+            "should" : [
+                {
+                    "match_phrase" : {
+                        "hello" : {
+                            "query" : "world",
+                            "boost" : 3
+                        }
+                    }
+                },
+                {
+                    "match_phrase" : {
+                        "hello" : "Susi"
+                    }
+                }
+            ]
+        }
+    }
+}
+
+
+
+### 5e. Searching
+# Fuzzy Searching
+GET http://localhost:9200/hello-elk/_search
+Content-Type: application/json
+
+{
+    "query": {
+        "fuzzy": {
+            "hello": {
+                "value": "wrlt",
+                "fuzziness": 2
+            }
+        }
+    }
+}
+
